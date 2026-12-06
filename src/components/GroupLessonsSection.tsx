@@ -14,7 +14,8 @@ interface Cohort {
   month: string;
   theme: string;
   concept: string;
-  status: "closed" | "open";
+  status: "closed" | "open" | "live";
+  featured?: string;
   photos: string[];
   weeks: Week[];
   reviews: Review[];
@@ -62,9 +63,10 @@ const cohorts: Cohort[] = [
     id: "nov",
     month: "November",
     theme: "Tell your story",
-    concept: "Talk about your whole life — childhood to the future. A Beginner class opens too.",
-    status: "open",
-    photos: [],
+    concept: "Talk about your whole life — childhood to the future. A Beginner class opened too.",
+    status: "closed",
+    featured: "nov1",
+    photos: ["nov2", "nov3", "nov4", "nov5", "nov6", "nov7"],
     weeks: [
       { kr: "-대요 / -았대요 · 닮다", en: "Baby & childhood", tip: "-았대요 = “I heard…” — great for stories you don't remember." },
       { kr: "-곤 했어요 · 되고 싶었어요", en: "Teenage years", tip: "-곤 했어요 = “used to”." },
@@ -72,6 +74,17 @@ const cohorts: Cohort[] = [
       { kr: "-았으면 좋겠어요", en: "The future you", tip: "-았으면 좋겠어요 = “I hope / I wish”." },
     ],
     reviews: [],
+  },
+  {
+    id: "dec",
+    month: "December",
+    theme: "Korean with K-Dramas",
+    concept: "Learning real Korean through K-drama scenes.",
+    status: "live",
+    photos: [],
+    weeks: [],
+    reviews: [],
+    note: "Registration is full, and the class is in session now.",
   },
 ];
 
@@ -112,7 +125,7 @@ export default function GroupLessonsSection() {
               {...reveal}
               onClick={() => setOpen(c)}
               className={`w-full text-left rounded-2xl border px-5 py-4 flex items-center gap-4 transition-all hover:shadow-sm ${
-                c.status === "open"
+                c.status !== "closed"
                   ? "border-primary/40 bg-primary/[0.03]"
                   : "border-gray-200 hover:border-primary/30"
               }`}
@@ -125,6 +138,10 @@ export default function GroupLessonsSection() {
                   {c.status === "closed" ? (
                     <span className="inline-flex items-center gap-1 text-[9px] font-black uppercase tracking-wider text-gray-500 bg-gray-100 rounded-full px-2 py-0.5">
                       <Lock size={9} /> Closed
+                    </span>
+                  ) : c.status === "live" ? (
+                    <span className="inline-flex items-center gap-1 text-[9px] font-black uppercase tracking-wider text-primary bg-primary/10 rounded-full px-2 py-0.5">
+                      <span className="w-1.5 h-1.5 rounded-full bg-primary animate-pulse" /> In session · Full
                     </span>
                   ) : (
                     <span className="inline-flex items-center gap-1 text-[9px] font-black uppercase tracking-wider text-white bg-primary rounded-full px-2 py-0.5">
@@ -177,6 +194,7 @@ export default function GroupLessonsSection() {
 
               <div className="flex-1 min-h-0 overflow-y-auto px-6 pb-6" data-lenis-prevent="true">
                 {/* Weeks */}
+                {open.weeks.length > 0 && (
                 <div className="divide-y divide-gray-100 border-y border-gray-100">
                   {open.weeks.map((w, i) => (
                     <div key={i} className="py-3.5 flex gap-4">
@@ -189,10 +207,19 @@ export default function GroupLessonsSection() {
                     </div>
                   ))}
                 </div>
+                )}
 
                 {/* Photos */}
+                {open.featured && (
+                  <img
+                    src={`/group/${open.featured}.jpg`}
+                    alt=""
+                    loading="lazy"
+                    className="w-full aspect-video object-cover rounded-xl mt-5"
+                  />
+                )}
                 {open.photos.length > 0 && (
-                  <div className="grid grid-cols-2 gap-2 mt-5">
+                  <div className={`grid grid-cols-2 gap-2 ${open.featured ? "mt-2" : "mt-5"}`}>
                     {open.photos.map((p) => (
                       <img
                         key={p}
@@ -205,7 +232,9 @@ export default function GroupLessonsSection() {
                   </div>
                 )}
                 {open.note && (
-                  <p className="text-xs text-muted-foreground mt-3">{open.note}</p>
+                  <p className={`text-xs text-muted-foreground ${open.weeks.length > 0 || open.photos.length > 0 ? "mt-3" : "mt-0"}`}>
+                    {open.note}
+                  </p>
                 )}
 
                 {/* Reviews */}
