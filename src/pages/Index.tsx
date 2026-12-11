@@ -11,6 +11,7 @@ import TextbookStore from "@/components/TextbookStore";
 import UsefulKoreanSection from "@/components/MnemonicSection";
 import ReviewsSection from "@/components/ReviewsSection";
 import GroupLessonsSection from "@/components/GroupLessonsSection";
+import TasterBooking from "@/components/TasterBooking";
 import Footer from "@/components/Footer";
 
 // Top-level tabs shown in the header. Order = display order.
@@ -38,6 +39,8 @@ const ANCHOR_TO_TAB: Record<string, string> = {
   courses: "classes",
   curriculum: "classes",
   booking: "classes",
+  taster: "classes",
+  trial: "classes",
   pricing: "classes",
   "level-test": "level-test",
   leveltest: "level-test",
@@ -114,6 +117,7 @@ const Index = () => {
         {active === "classes" && (
           <>
             <CoursesSection />
+            <TasterBooking />
             <GroupLessonsSection />
           </>
         )}

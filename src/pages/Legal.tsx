@@ -17,7 +17,7 @@ const legalSections = [
             },
             {
                 subtitle: "2. Booking & Attendance",
-                text: "Sessions are booked via Calendly. Please arrive on time. If you are more than 15 minutes late without prior notice, the session may be considered a 'No-Show' and will not be eligible for a refund."
+                text: "Sessions are booked through the calendar on this website. Please arrive on time. If you are more than 15 minutes late without prior notice, the session may be considered a 'No-Show' and will not be eligible for a refund."
             },
             {
                 subtitle: "3. Intellectual Property",
@@ -36,7 +36,7 @@ const legalSections = [
             },
             {
                 subtitle: "2. Third-Party Services",
-                text: "We use Calendly for scheduling and PayPal for transactions. Please refer to their respective privacy policies for how they handle your data. We do not sell or share your personal information with any other third parties."
+                text: "We use Google Calendar and Google Meet for scheduling and lessons, and PayPal for transactions. Please refer to their respective privacy policies for how they handle your data. We do not sell or share your personal information with any other third parties."
             },
             {
                 subtitle: "3. Communications",
@@ -60,6 +60,10 @@ const legalSections = [
             {
                 subtitle: "3. Digital Products",
                 text: "Due to the nature of digital goods, PDF guides and digital downloads are non-refundable once the download link has been accessed."
+            },
+            {
+                subtitle: "4. Taster Lesson",
+                text: "The 25-minute taster lesson costs $15 (half the price of a regular lesson). If you book regular lessons after your taster, the $15 is refunded in full to the PayPal account you paid with. The cancellation rules above also apply to the taster lesson."
             }
         ]
     }

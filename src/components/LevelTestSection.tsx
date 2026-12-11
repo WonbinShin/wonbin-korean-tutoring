@@ -53,13 +53,13 @@ export default function LevelTestSection() {
             </a>
             <a href="#booking">
               <Button className="rounded-2xl h-12 px-6 text-sm font-black bg-primary text-primary-foreground hover:bg-primary/95 flex items-center gap-2">
-                Book a Free Level Check
+                Book a 25-min Taster
                 <ArrowRight size={16} />
               </Button>
             </a>
           </div>
           <p className="text-center text-xs text-muted-foreground font-medium mt-4">
-            Prefer a human touch? Book a free 25-minute session and I&rsquo;ll check your level with you.
+            Prefer a human touch? Book a 25-minute taster lesson ($15, refunded if you continue with regular lessons) and I&rsquo;ll check your level with you.
           </p>
         </div>
       </div>

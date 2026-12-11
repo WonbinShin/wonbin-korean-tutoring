@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { motion } from "framer-motion";
-import { ArrowRight, Check, ChevronDown, Mail, Users2 } from "lucide-react";
+import { ArrowRight, CalendarClock, Check, ChevronDown, Users2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 const PAYPAL = "https://www.paypal.com/ncp/payment/Z564W438HLQWW";
@@ -98,13 +98,13 @@ export default function CoursesSection() {
         {/* Trial + friend */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-4">
           <a
-            href={`mailto:${EMAIL}?subject=Free%2025-min%20trial`}
+            href="#booking"
             className="rounded-2xl border border-gray-200 p-5 hover:border-primary/40 transition-colors flex items-center gap-3"
           >
-            <Mail size={18} className="text-primary shrink-0" />
+            <CalendarClock size={18} className="text-primary shrink-0" />
             <div>
-              <p className="text-sm font-black text-foreground">Free 25-min trial</p>
-              <p className="text-xs text-muted-foreground">Email to book</p>
+              <p className="text-sm font-black text-foreground">25-min taster · $15</p>
+              <p className="text-xs text-muted-foreground">Refunded if you continue</p>
             </div>
           </a>
           <a
