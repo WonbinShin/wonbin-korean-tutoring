@@ -3,7 +3,6 @@ import { motion } from "framer-motion";
 import { ArrowRight, CalendarClock, Check, ChevronDown, Users2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
-const PAYPAL = "https://www.paypal.com/ncp/payment/Z564W438HLQWW";
 const EMAIL = "wonbinssem@gmail.com";
 
 const included = [
@@ -65,9 +64,9 @@ export default function CoursesSection() {
             ))}
           </div>
 
-          <a href={PAYPAL} target="_blank" rel="noreferrer" className="mt-7 block">
+          <a href="#book-package" className="mt-7 block">
             <Button className="w-full h-14 rounded-2xl text-base font-black bg-foreground text-white hover:bg-primary transition-colors flex items-center justify-center gap-2">
-              Book a lesson <ArrowRight size={17} />
+              Pick your 4 lesson times <ArrowRight size={17} />
             </Button>
           </a>
 

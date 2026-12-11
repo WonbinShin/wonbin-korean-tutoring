@@ -2,9 +2,12 @@
 // Handles TZID / UTC / floating times, DURATION, EXDATE, CANCELLED,
 // TRANSPARENT (free) events and common RRULEs (DAILY / WEEKLY with BYDAY /
 // MONTHLY / YEARLY, INTERVAL, COUNT, UNTIL). All-day events are ignored
-// unless marked busy (TRANSP:OPAQUE), matching Google Calendar's default.
+// unless marked busy (TRANSP:OPAQUE), matching Google Calendar's default —
+// except when the title holds a time ("group lesson 22" → 22:00–23:00), which
+// is blocked on that day (see title-time.js).
 
 import { zonedToUtc, partsInTz } from "./time.js";
+import { timesFromTitle } from "./title-time.js";
 
 function unfold(text) {
   return text.replace(/\r\n/g, "\n").replace(/\n[ \t]/g, "");
@@ -116,7 +119,7 @@ function expandRrule(rruleStr, startMs, durMs, tz, windowStart, windowEnd, exdat
 /**
  * Busy intervals [startMs, endMs] from ICS text, limited to the window.
  */
-export function busyFromIcs(text, windowStart, windowEnd, defaultTz = "UTC") {
+export function busyFromIcs(text, windowStart, windowEnd, defaultTz = "UTC", stats = null, titleMinutes = 60) {
   const lines = unfold(text).split("\n");
   const busy = [];
   let ev = null;
@@ -142,6 +145,38 @@ export function busyFromIcs(text, windowStart, windowEnd, defaultTz = "UTC") {
     if (e.STATUS && e.STATUS.value.toUpperCase() === "CANCELLED") return;
     const st = parseIcsDate(e.DTSTART.value, e.DTSTART.params, calTz);
     if (!st) return;
+    if (stats) stats.events = (stats.events || 0) + 1;
+    if (st.allDay) {
+      const title = (e.SUMMARY?.value || "").replace(/\\([,;\\])/g, "$1").replace(/\\n/gi, " ");
+      const times = timesFromTitle(title, titleMinutes);
+      if (times.length) {
+        if (stats) stats.fromTitles = (stats.fromTitles || 0) + 1;
+        let days = 1;
+        if (e.DTEND) {
+          const en = parseIcsDate(e.DTEND.value, e.DTEND.params, calTz);
+          if (en && en.allDay) days = Math.max(1, Math.min(31, Math.round((Date.UTC(en.y, en.mo - 1, en.d) - Date.UTC(st.y, st.mo - 1, st.d)) / 86400000)));
+        }
+        for (const [a, b] of times) {
+          for (let off = 0; off < days; off++) {
+            const s0 = zonedToUtc(st.y, st.mo, st.d + off, Math.floor(a / 60), a % 60, 0, calTz);
+            const dur = (b - a) * 60000;
+            if (e.RRULE) {
+              const ex = new Set();
+              for (const x of e.exdates) {
+                for (const v of x.value.split(",")) {
+                  const d = parseIcsDate(v, x.params, calTz);
+                  if (d) ex.add(d.allDay ? d.ms + a * 60000 : d.ms);
+                }
+              }
+              busy.push(...expandRrule(e.RRULE.value, s0, dur, calTz, windowStart, windowEnd, ex));
+            } else if (s0 + dur > windowStart && s0 < windowEnd) {
+              busy.push([s0, s0 + dur]);
+            }
+          }
+        }
+        return;
+      }
+    }
     const transp = e.TRANSP ? e.TRANSP.value.toUpperCase() : st.allDay ? "TRANSPARENT" : "OPAQUE";
     if (transp === "TRANSPARENT") return;
     let endMs;

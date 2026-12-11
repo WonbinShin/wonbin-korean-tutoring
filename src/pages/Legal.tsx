@@ -63,7 +63,7 @@ const legalSections = [
             },
             {
                 subtitle: "4. Taster Lesson",
-                text: "The 25-minute taster lesson costs $15 (half the price of a regular lesson). If you book regular lessons after your taster, the $15 is refunded in full to the PayPal account you paid with. The cancellation rules above also apply to the taster lesson."
+                text: "The 25-minute taster lesson costs $15 (half the price of a regular lesson). If you book the 4-week lessons after your taster using the same email address, the $15 is refunded in full to the PayPal account you paid with, automatically. The cancellation rules above also apply to the taster lesson."
             }
         ]
     }

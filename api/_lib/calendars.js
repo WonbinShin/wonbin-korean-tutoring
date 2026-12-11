@@ -11,7 +11,7 @@
 //   EXTRA_ICS_URLS            any other secret iCal (.ics) links, comma separated (optional)
 
 import { busyFromIcs } from "./ics.js";
-import { TEACHER_TZ } from "./booking-config.js";
+import { TEACHER_TZ, TITLE_TIME_MINUTES } from "./booking-config.js";
 
 const list = (v) => (v || "").split(",").map((s) => s.trim()).filter(Boolean);
 
@@ -33,7 +33,7 @@ export async function googleToken() {
     }),
   });
   const j = await r.json();
-  if (!r.ok) throw new Error("Google token: " + [j.error, j.error_description].filter(Boolean).join(" / ") || r.status);
+  if (!r.ok) throw new Error("Google token: " + ([j.error, j.error_description].filter(Boolean).join(" / ") || r.status));
   cachedToken = { value: j.access_token, exp: Date.now() + (j.expires_in || 3000) * 1000 };
   return cachedToken.value;
 }
@@ -115,9 +115,10 @@ async function discoverNaver(auth) {
 
 const icsStamp = (ms) => new Date(ms).toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
 
-async function naverBusy(fromMs, toMs) {
+async function naverBusy(fromMs, toMs, stats) {
   const auth = naverAuth();
   if (!auth) return [];
+  stats.connected = true;
   const cals = await discoverNaver(auth);
   const body = `<?xml version="1.0"?>
 <c:calendar-query xmlns:d="DAV:" xmlns:c="urn:ietf:params:xml:ns:caldav">
@@ -133,18 +134,20 @@ async function naverBusy(fromMs, toMs) {
     let m;
     while ((m = re.exec(xml))) {
       const ics = m[1].replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&").replace(/&#13;/g, "");
-      busy.push(...busyFromIcs(ics, fromMs, toMs, TEACHER_TZ));
+      busy.push(...busyFromIcs(ics, fromMs, toMs, TEACHER_TZ, stats, TITLE_TIME_MINUTES));
     }
   }
+  stats.calendars = cals.length;
   return busy;
 }
 
-async function icsBusy(fromMs, toMs) {
+async function icsBusy(fromMs, toMs, stats) {
   const busy = [];
   for (const url of list(process.env.EXTRA_ICS_URLS)) {
+    stats.connected = true;
     const r = await fetch(url.replace(/^webcal:/, "https:"));
     if (!r.ok) throw new Error(`ICS ${r.status}`);
-    busy.push(...busyFromIcs(await r.text(), fromMs, toMs, TEACHER_TZ));
+    busy.push(...busyFromIcs(await r.text(), fromMs, toMs, TEACHER_TZ, stats, TITLE_TIME_MINUTES));
   }
   return busy;
 }
@@ -157,32 +160,67 @@ async function icsBusy(fromMs, toMs) {
 export async function allBusy(fromMs, toMs) {
   const busy = await googleBusy(fromMs, toMs);
   const warnings = [];
+  // counts only (no titles), shown in /api/booking/availability for setup checks
+  const sources = { naver: { connected: false }, ics: { connected: false } };
   for (const [name, fn] of [["naver", naverBusy], ["ics", icsBusy]]) {
     try {
-      busy.push(...(await fn(fromMs, toMs)));
+      busy.push(...(await fn(fromMs, toMs, sources[name])));
     } catch (e) {
       warnings.push(`${name}: ${e.message}`);
     }
   }
-  return { busy, warnings };
+  return { busy, warnings, sources };
 }
 
 // ---------- events ----------
-export async function findEventByOrder(orderId) {
+const eventsUrl = () =>
+  `https://www.googleapis.com/calendar/v3/calendars/${encodeURIComponent(mainCalendar())}/events`;
+
+async function listEvents(params) {
   const token = await googleToken();
-  const u = new URL(`https://www.googleapis.com/calendar/v3/calendars/${encodeURIComponent(mainCalendar())}/events`);
-  u.searchParams.set("privateExtendedProperty", `paypalOrderId=${orderId}`);
-  u.searchParams.set("maxResults", "1");
+  const u = new URL(eventsUrl());
+  for (const [k, v] of params) u.searchParams.append(k, v);
   const r = await fetch(u, { headers: { Authorization: `Bearer ${token}` } });
   const j = await r.json();
   if (!r.ok) throw new Error("Google events.list: " + (j.error?.message || r.status));
-  return (j.items || [])[0] || null;
+  return j.items || [];
 }
 
-export async function createLessonEvent({ startMs, endMs, title, description, studentEmail, orderId }) {
+/** Every event created for a PayPal order (1 for a taster, up to 4 for a package). */
+export function findEventsByOrder(orderId) {
+  return listEvents([
+    ["privateExtendedProperty", `paypalOrderId=${orderId}`],
+    ["singleEvents", "true"],
+    ["maxResults", "20"],
+  ]);
+}
+
+/** Paid taster lessons booked with this email since sinceMs (past or upcoming). */
+export function findTasters(email, sinceMs) {
+  return listEvents([
+    ["privateExtendedProperty", "product=taster"],
+    ["privateExtendedProperty", `studentEmail=${email}`],
+    ["timeMin", new Date(sinceMs).toISOString()],
+    ["singleEvents", "true"],
+    ["maxResults", "20"],
+  ]);
+}
+
+export async function patchEvent(eventId, body) {
   const token = await googleToken();
-  const u = `https://www.googleapis.com/calendar/v3/calendars/${encodeURIComponent(mainCalendar())}/events?conferenceDataVersion=1&sendUpdates=all`;
-  const r = await fetch(u, {
+  const r = await fetch(`${eventsUrl()}/${encodeURIComponent(eventId)}`, {
+    method: "PATCH",
+    headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
+  const j = await r.json();
+  if (!r.ok) throw new Error("Google events.patch: " + (j.error?.message || r.status));
+  return j;
+}
+
+export async function createLessonEvent({ startMs, endMs, title, description, studentEmail, orderId, product, lessonIndex }) {
+  const token = await googleToken();
+  const r = await fetch(`${eventsUrl()}?conferenceDataVersion=1&sendUpdates=all`, {
     method: "POST",
     headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
     body: JSON.stringify({
@@ -192,8 +230,16 @@ export async function createLessonEvent({ startMs, endMs, title, description, st
       end: { dateTime: new Date(endMs).toISOString() },
       attendees: [{ email: studentEmail }],
       reminders: { useDefault: true },
-      extendedProperties: { private: { paypalOrderId: orderId, source: "wonbinssem.com" } },
-      conferenceData: { createRequest: { requestId: orderId, conferenceSolutionKey: { type: "hangoutsMeet" } } },
+      extendedProperties: {
+        private: {
+          paypalOrderId: orderId,
+          source: "wonbinssem.com",
+          product,
+          studentEmail,
+          lessonIndex: String(lessonIndex),
+        },
+      },
+      conferenceData: { createRequest: { requestId: `${orderId}-${lessonIndex}`, conferenceSolutionKey: { type: "hangoutsMeet" } } },
     }),
   });
   const j = await r.json();

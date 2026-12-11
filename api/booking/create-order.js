@@ -1,16 +1,22 @@
 /**
- * POST /api/booking/create-order   { start: ISO }
- * Creates a $15 PayPal order for the chosen slot (nothing is charged yet).
+ * POST /api/booking/create-order   { product: "taster" | "package", starts: [ISO, ...] }
+ * Creates a PayPal order for the chosen lesson time(s). Nothing is charged yet.
+ * (Older clients may send { start } for a taster.)
  */
 import { createOrder } from "../_lib/paypal.js";
-import { checkStart, slotStillFree, httpError } from "./_validate.js";
+import { allStillFree, checkStarts, httpError, parseStarts, productFrom } from "./_validate.js";
 
 export default async function handler(req, res) {
   if (req.method !== "POST") return res.status(405).json({ error: "POST only" });
   try {
-    const startIso = checkStart(req.body?.start);
-    if (!(await slotStillFree(startIso))) throw httpError(409, "Sorry, that time was just taken. Please pick another slot.");
-    const order = await createOrder(startIso);
+    const b = req.body || {};
+    const product = productFrom(b.product);
+    const starts = parseStarts(product, b.starts ?? b.start);
+    checkStarts(product, starts);
+    if (!(await allStillFree(product, starts))) {
+      throw httpError(409, "Sorry, one of those times was just taken. Please pick another.");
+    }
+    const order = await createOrder(product, starts);
     return res.status(200).json({ id: order.id });
   } catch (e) {
     console.error("[booking] create-order:", e);

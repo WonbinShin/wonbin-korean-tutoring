@@ -2,8 +2,6 @@
 //   PAYPAL_CLIENT_ID, PAYPAL_CLIENT_SECRET   (developer.paypal.com → Apps & Credentials → Live)
 //   PAYPAL_ENV = "live" (default) or "sandbox" for testing
 
-import { PRICE_USD, PRODUCT_NAME } from "./booking-config.js";
-
 const base = () =>
   process.env.PAYPAL_ENV === "sandbox" ? "https://api-m.sandbox.paypal.com" : "https://api-m.paypal.com";
 
@@ -23,7 +21,12 @@ async function token() {
   return j.access_token;
 }
 
-export async function createOrder(startIso) {
+/** Compact, order-independent tag tying an order to a product and its lesson times (≤127 chars). */
+export function orderTag(productId, startsMs) {
+  return `${productId}|` + [...startsMs].sort((a, b) => a - b).map((ms) => Math.round(ms / 60000).toString(36)).join(",");
+}
+
+export async function createOrder(product, startsMs) {
   const t = await token();
   const r = await fetch(base() + "/v2/checkout/orders", {
     method: "POST",
@@ -31,9 +34,9 @@ export async function createOrder(startIso) {
     body: JSON.stringify({
       intent: "CAPTURE",
       purchase_units: [{
-        description: PRODUCT_NAME,
-        custom_id: startIso.slice(0, 127),
-        amount: { currency_code: "USD", value: PRICE_USD },
+        description: product.paypalName,
+        custom_id: orderTag(product.id, startsMs),
+        amount: { currency_code: "USD", value: product.price },
       }],
       application_context: { shipping_preference: "NO_SHIPPING", brand_name: "Wonbin Ssem" },
     }),
@@ -69,8 +72,29 @@ export async function captureOrder(id) {
   return j;
 }
 
-/** Amount + currency check on a captured / approved order. */
-export function orderMatches(order, startIso) {
+/** Full refund of the (first) capture on an order. Safe to call twice. */
+export async function refundOrder(orderId) {
+  const order = await getOrder(orderId);
+  const cap = order.purchase_units?.[0]?.payments?.captures?.[0];
+  if (!cap) throw new Error("PayPal refund: no capture on order");
+  if (cap.status === "REFUNDED") return { already: true };
+  const t = await token();
+  const r = await fetch(base() + "/v2/payments/captures/" + encodeURIComponent(cap.id) + "/refund", {
+    method: "POST",
+    headers: { Authorization: `Bearer ${t}`, "Content-Type": "application/json", "PayPal-Request-Id": "refund-" + cap.id },
+    body: JSON.stringify({ note_to_payer: "Your taster lesson is free because you continued with regular lessons. Thank you!" }),
+  });
+  const j = await r.json();
+  if (!r.ok) {
+    const issue = j.details?.[0]?.issue || j.name || r.status;
+    if (issue === "CAPTURE_FULLY_REFUNDED") return { already: true };
+    throw new Error("PayPal refund: " + issue);
+  }
+  return j;
+}
+
+/** Product price + currency + lesson times check. */
+export function orderMatches(order, product, startsMs) {
   const pu = order?.purchase_units?.[0];
-  return !!pu && pu.amount?.currency_code === "USD" && pu.amount?.value === PRICE_USD && pu.custom_id === startIso;
+  return !!pu && pu.amount?.currency_code === "USD" && pu.amount?.value === product.price && pu.custom_id === orderTag(product.id, startsMs);
 }

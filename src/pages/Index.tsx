@@ -40,6 +40,8 @@ const ANCHOR_TO_TAB: Record<string, string> = {
   curriculum: "classes",
   booking: "classes",
   taster: "classes",
+  "book-package": "classes",
+  package: "classes",
   trial: "classes",
   pricing: "classes",
   "level-test": "level-test",
