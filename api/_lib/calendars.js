@@ -33,7 +33,7 @@ export async function googleToken() {
     }),
   });
   const j = await r.json();
-  if (!r.ok) throw new Error("Google token: " + (j.error_description || j.error || r.status));
+  if (!r.ok) throw new Error("Google token: " + [j.error, j.error_description].filter(Boolean).join(" / ") || r.status);
   cachedToken = { value: j.access_token, exp: Date.now() + (j.expires_in || 3000) * 1000 };
   return cachedToken.value;
 }

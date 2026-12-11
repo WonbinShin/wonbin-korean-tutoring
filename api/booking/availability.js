@@ -33,6 +33,8 @@ export default async function handler(req, res) {
   } catch (e) {
     console.error("[booking] availability failed:", e);
     res.setHeader("Cache-Control", "no-store");
-    return res.status(200).json({ ...base, enabled: false, reason: "error" });
+    // Short, secret-free reason (e.g. "Google token: invalid_grant") so setup problems are visible without digging in logs
+    const detail = String(e && e.message ? e.message : e).slice(0, 160);
+    return res.status(200).json({ ...base, enabled: false, reason: "error", detail });
   }
 }
