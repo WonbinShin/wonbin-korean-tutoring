@@ -115,29 +115,87 @@ async function discoverNaver(auth) {
 
 const icsStamp = (ms) => new Date(ms).toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
 
+const decodeXml = (t) =>
+  t.replace(/^\s*<!\[CDATA\[/, "").replace(/\]\]>\s*$/, "")
+    .replace(/&#x([0-9a-f]+);/gi, (_, h) => String.fromCharCode(parseInt(h, 16)))
+    .replace(/&#(\d+);/g, (_, d) => String.fromCharCode(+d))
+    .replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&amp;/g, "&");
+
+/** Split a multistatus body into { href, data } items (data = iCal text or null). */
+function davItems(xml) {
+  return xml.split(/<(?:\w+:)?response[\s>]/i).slice(1).map((r) => {
+    const href = /<(?:\w+:)?href[^>]*>([^<]+)</i.exec(r);
+    const data = /<(?:\w+:)?calendar-data[^>]*>([\s\S]*?)<\/(?:\w+:)?calendar-data>/i.exec(r);
+    return { href: href ? href[1].trim() : null, data: data ? decodeXml(data[1]) : null };
+  });
+}
+
+const VEVENT_FILTER = (range) => `<c:filter><c:comp-filter name="VCALENDAR"><c:comp-filter name="VEVENT">${range}</c:comp-filter></c:comp-filter></c:filter>`;
+const queryBody = (range) => `<?xml version="1.0" encoding="utf-8"?>
+<c:calendar-query xmlns:d="DAV:" xmlns:c="urn:ietf:params:xml:ns:caldav"><d:prop><d:getetag/><c:calendar-data/></d:prop>${VEVENT_FILTER(range)}</c:calendar-query>`;
+const multigetBody = (hrefs) => `<?xml version="1.0" encoding="utf-8"?>
+<c:calendar-multiget xmlns:d="DAV:" xmlns:c="urn:ietf:params:xml:ns:caldav"><d:prop><d:getetag/><c:calendar-data/></d:prop>${hrefs.map((h) => `<d:href>${h}</d:href>`).join("")}</c:calendar-multiget>`;
+
+async function multiget(url, hrefs, auth) {
+  const out = [];
+  for (let i = 0; i < hrefs.length; i += 50) {
+    out.push(...davItems(await dav(url, "REPORT", multigetBody(hrefs.slice(i, i + 50)), 1, auth)).filter((x) => x.data));
+  }
+  return out;
+}
+
+/**
+ * Event iCal texts for one calendar. Tries, in order:
+ *   1. calendar-query with a time range
+ *   2. if only links came back → calendar-multiget for them
+ *   3. if nothing came back → calendar-query without a time range, then a full
+ *      listing + multiget (the parser keeps only events inside the window)
+ */
+async function naverCalendarEvents(url, fromMs, toMs, auth, dbg) {
+  const range = `<c:time-range start="${icsStamp(fromMs)}" end="${icsStamp(toMs)}"/>`;
+  let items = davItems(await dav(url, "REPORT", queryBody(range), 1, auth)).filter((x) => x.href && !x.href.endsWith("/"));
+  dbg.query = items.length;
+  if (items.length && !items.some((x) => x.data)) {
+    items = await multiget(url, items.map((x) => x.href), auth);
+    dbg.via = "multiget";
+  }
+  if (!items.length) {
+    items = davItems(await dav(url, "REPORT", queryBody(""), 1, auth)).filter((x) => x.href && !x.href.endsWith("/"));
+    dbg.queryAll = items.length;
+    if (items.length && !items.some((x) => x.data)) items = await multiget(url, items.map((x) => x.href), auth);
+    if (!items.length) {
+      const listing = davItems(await dav(url, "PROPFIND", `<?xml version="1.0"?><d:propfind xmlns:d="DAV:"><d:prop><d:getetag/></d:prop></d:propfind>`, 1, auth))
+        .map((x) => x.href).filter((h) => h && /\.ics$/i.test(h));
+      dbg.listing = listing.length;
+      items = listing.length ? await multiget(url, listing, auth) : [];
+    }
+    dbg.via = "full";
+  }
+  dbg.withData = items.filter((x) => x.data).length;
+  return items.map((x) => x.data).filter(Boolean);
+}
+
 async function naverBusy(fromMs, toMs, stats) {
   const auth = naverAuth();
   if (!auth) return [];
   stats.connected = true;
   const cals = await discoverNaver(auth);
-  const body = `<?xml version="1.0"?>
-<c:calendar-query xmlns:d="DAV:" xmlns:c="urn:ietf:params:xml:ns:caldav">
-  <d:prop><c:calendar-data/></d:prop>
-  <c:filter><c:comp-filter name="VCALENDAR"><c:comp-filter name="VEVENT">
-    <c:time-range start="${icsStamp(fromMs)}" end="${icsStamp(toMs)}"/>
-  </c:comp-filter></c:comp-filter></c:filter>
-</c:calendar-query>`;
   const busy = [];
+  stats.perCalendar = [];
   for (const url of cals) {
-    const xml = await dav(url, "REPORT", body, 1, auth);
-    const re = /<(?:\w+:)?calendar-data[^>]*>([\s\S]*?)<\/(?:\w+:)?calendar-data>/gi;
-    let m;
-    while ((m = re.exec(xml))) {
-      const ics = m[1].replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&").replace(/&#13;/g, "");
-      busy.push(...busyFromIcs(ics, fromMs, toMs, TEACHER_TZ, stats, TITLE_TIME_MINUTES));
+    const dbg = {};
+    stats.perCalendar.push(dbg);
+    try {
+      for (const ics of await naverCalendarEvents(url, fromMs, toMs, auth, dbg)) {
+        busy.push(...busyFromIcs(ics, fromMs, toMs, TEACHER_TZ, stats, TITLE_TIME_MINUTES));
+      }
+    } catch (e) {
+      dbg.error = e.message.slice(0, 80);
     }
   }
   stats.calendars = cals.length;
+  stats.events = stats.events || 0;
+  stats.fromTitles = stats.fromTitles || 0;
   return busy;
 }
 
