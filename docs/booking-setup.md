@@ -13,19 +13,21 @@
 
 종일 일정은 기본적으로 "바쁨"으로 보지 않아요(구글 기본값과 같음). 하루 통째로 막으려면 시간 지정 일정으로 넣거나 구글에서 "바쁨"으로 표시하세요.
 
-## 1. 구글 캘린더 연결 (필수)
-1. https://console.cloud.google.com 에서 새 프로젝트 만들기
-2. "API 및 서비스 → 라이브러리"에서 **Google Calendar API** 사용 설정
-3. "OAuth 동의 화면": 외부(External), 앱 이름 아무거나, 본인 이메일 입력. 만든 뒤 **"앱 게시(Publish app)" 눌러 프로덕션으로 전환** (테스트 상태면 7일마다 연결이 끊김. 확인되지 않은 앱 경고는 본인만 쓰니 무시하고 진행하면 됨)
-4. "사용자 인증 정보 → OAuth 클라이언트 ID 만들기 → 데스크톱 앱" → 클라이언트 ID와 보안 비밀 복사
-5. 맥 터미널에서:
+## 1. 구글 캘린더 연결 (필수, 무료)
+비용: Google Calendar API는 무료이고 결제 계정/카드 등록이 필요 없음. 콘솔의 "무료 체험($300, 90일)" 배너는 다른 유료 서비스용이라 누르지 않아도 됨.
+
+1. console.cloud.google.com → 맨 위 프로젝트 선택 드롭다운 → **새 프로젝트** → 이름 `wonbinssem-booking` → 만들기
+2. ☰ → **API 및 서비스 → 라이브러리** → "Google Calendar API" 검색 → **사용**
+3. 상단 검색창에 **Google Auth Platform** → **시작하기**: 앱 이름 `Wonbin Ssem Booking`, 지원 이메일, 대상 **외부**, 연락처 이메일 → 만들기 (예전 메뉴명 "OAuth 동의 화면")
+4. Google Auth Platform → **대상(Audience)** → **앱 게시(Publish app)** (테스트 상태면 7일마다 연결이 끊김)
+5. Google Auth Platform → **클라이언트(Clients)** → **클라이언트 만들기** → 유형 **데스크톱 앱** → 만들기 → 클라이언트 ID와 보안 비밀 복사
+6. 맥 터미널:
    ```
    cd ~/Documents/GitHub/wonbin-korean-tutoring
    node scripts/google-auth.mjs <클라이언트ID> <보안비밀>
    ```
-   나오는 링크를 열고 수업 일정을 받을 구글 계정으로 허용 → 터미널에 `GOOGLE_REFRESH_TOKEN=...` 출력
-6. Vercel → 프로젝트 → Settings → Environment Variables에 추가:
-   - `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_REFRESH_TOKEN`
+   링크를 열고 수업 일정을 받을 구글 계정 선택 → "Google에서 확인하지 않은 앱" 경고가 뜨면 **고급 → (앱 이름)(으)로 이동** → 허용 → 터미널에 `GOOGLE_REFRESH_TOKEN=...` 출력
+7. Vercel → 프로젝트 → Settings → Environment Variables에 `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_REFRESH_TOKEN` 추가
    - (선택) `GOOGLE_CALENDAR_ID`: 수업 일정을 넣을 캘린더. 기본은 메인 캘린더(primary)
    - (선택) `GOOGLE_BUSY_CALENDAR_IDS`: 같은 계정의 다른 구글 캘린더도 막고 싶으면 캘린더 ID를 쉼표로
 
