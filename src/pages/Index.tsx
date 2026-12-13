@@ -59,6 +59,10 @@ const ANCHOR_TO_TAB: Record<string, string> = {
   wordhack: "watch",
   resources: "resources",
   textbooks: "resources",
+  "rk-books": "resources",
+  "rk-inside": "resources",
+  "rk-pricing": "resources",
+  "free-materials": "resources",
   "useful-korean": "resources",
   ebooks: "resources",
   library: "resources",
@@ -137,9 +141,9 @@ const Index = () => {
                   Jump to
                 </span>
                 {[
+                  { href: "#textbooks", label: "Real Korean Books" },
                   { href: "#useful-korean", label: "Word Cards" },
-                  { href: "#textbooks", label: "Level Textbooks" },
-                  { href: "#resources", label: "Free Materials" },
+                  { href: "#free-materials", label: "Free Materials" },
                   { href: "#coming-soon", label: "Video Lessons" },
                 ].map((j) => (
                   <a
@@ -153,8 +157,8 @@ const Index = () => {
               </div>
             </div>
 
-            <UsefulKoreanSection />
             <TextbookStore />
+            <UsefulKoreanSection />
             <ResourcesSection />
           </>
         )}
@@ -167,3 +171,4 @@ const Index = () => {
 };
 
 export default Index;
+
