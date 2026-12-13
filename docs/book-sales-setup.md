@@ -1,6 +1,6 @@
 # Real Korean book sales setup
 
-Book PDFs must stay out of the public Git repository. This feature sends time-limited links to Vercel Private Blob files after PayPal confirms the order. It checks the product and price on the server and binds the order to the delivery email entered before PayPal opens.
+Book PDFs must stay out of the public Git repository. This feature sends time-limited links to Vercel Private Blob files after PayPal confirms the order. The checkout accepts any selection of Levels 1–5 at $4.99 per book, or all five for $20.00. It calculates and checks the selected books and price on the server, then binds the PayPal order to the buyer and checkout details.
 
 ## 1. Create the private file store
 
@@ -16,7 +16,7 @@ bash scripts/upload-books-to-blob.sh ./private-book-files
 
 The script uploads each book to its fixed private path. It does not put the PDFs in `public/` or commit them to Git. Copy the private Blob URL printed by the first upload and add its origin only (for example, `https://your-store.private.blob.vercel-storage.com`) to the Vercel Production environment variable `BOOK_BLOB_BASE_URL`.
 
-Also add a unique random value as `BOOK_DOWNLOAD_SECRET` in Vercel Production. Keep it private. This signs the download links and binds a PayPal order to the buyer email.
+Also add a unique random value as `BOOK_DOWNLOAD_SECRET` in Vercel Production. Keep it private. This signs the download links and binds a PayPal order to the selected books and buyer’s checkout details.
 
 ## 3. Authorize Gmail delivery
 
@@ -37,6 +37,8 @@ Google classifies `gmail.send` as a sensitive scope; depending on the OAuth app'
 
 ## 4. Deploy and check configuration
 
-After the private store, `BOOK_BLOB_BASE_URL`, download secret, and Gmail token are connected, redeploy. `/api/books/config` returns `enabled: true` only when PayPal, Gmail, and private storage are all ready. If it is false, the page leaves online checkout unavailable rather than accepting a payment without a delivery path.
+After the private store, `BOOK_BLOB_BASE_URL`, download secret, and Gmail token are connected, redeploy. `/api/books/config` returns `enabled: true` only when PayPal, Gmail, and private storage are all ready. If it is false, the page leaves online checkout unavailable rather than accepting a payment without a delivery path or redirecting buyers to email to place an order.
 
-Use PayPal Sandbox credentials in a Preview environment to verify the full flow before using Live checkout. A completed order is checked against the selected product, amount, and delivery email, then captured on the server before a seven-day signed download link is emailed.
+Use PayPal Sandbox credentials in a Preview environment to verify the full flow before using Live checkout. A completed order is checked against the selected books, amount, and checkout details, then captured on the server before a seven-day signed download link is emailed. A separate order summary with the buyer’s stated Korean level and optional goal is sent to `wonbinssem@gmail.com`; failure of that summary does not prevent the buyer’s download email from being delivered.
+
+The displayed price is the amount charged for the selected digital books. PayPal’s processing fee is deducted from the seller payout; the checkout does not add a separate PayPal surcharge. Refund requests should be handled under applicable consumer rules, with the actual book previews available before payment.

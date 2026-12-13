@@ -1,13 +1,36 @@
 import { createHmac } from "node:crypto";
 
-export const BOOK_PRODUCTS = {
-  "book-1": { id: "book-1", title: "Real Korean · Book 1: Foundations", price: "4.99", books: [1] },
-  "book-2": { id: "book-2", title: "Real Korean · Book 2: Building", price: "4.99", books: [2] },
-  "book-3": { id: "book-3", title: "Real Korean · Book 3: Flowing", price: "4.99", books: [3] },
-  "book-4": { id: "book-4", title: "Real Korean · Book 4: Nuance", price: "4.99", books: [4] },
-  "book-5": { id: "book-5", title: "Real Korean · Book 5: Fluent", price: "4.99", books: [5] },
-  bundle: { id: "bundle", title: "Real Korean · Complete Series (Books 1–5)", price: "20.00", books: [1, 2, 3, 4, 5] },
+const BOOK_TITLES = {
+  1: "Foundations",
+  2: "Building",
+  3: "Flowing",
+  4: "Nuance",
+  5: "Fluent",
 };
+
+export const KOREAN_LEVELS = [
+  "Complete beginner",
+  "I can read Hangul",
+  "Basic conversation",
+  "Intermediate or above",
+];
+
+export function productFromBookIds(value) {
+  if (!Array.isArray(value) || value.length < 1 || value.length > 5) return null;
+  if (value.some((id) => !Number.isInteger(id) || id < 1 || id > 5)) return null;
+  const books = [...new Set(value)].sort((a, b) => a - b);
+  if (books.length !== value.length) return null;
+  const completeSeries = books.length === 5;
+  const labels = books.map((id) => `Book ${id}: ${BOOK_TITLES[id]}`);
+  return {
+    id: completeSeries ? "bundle" : `books-${books.join("-")}`,
+    title: completeSeries
+      ? "Real Korean · Complete Series (Books 1–5)"
+      : `Real Korean · ${labels.join(", ")}`,
+    price: completeSeries ? "20.00" : (books.length * 499 / 100).toFixed(2),
+    books,
+  };
+}
 
 export const BOOK_FILES = {
   1: { path: "real-korean/book-1.pdf", filename: "Real-Korean-Book-1-Foundations.pdf", title: "Book 1 · Foundations" },
@@ -43,11 +66,11 @@ export function validEmail(email) {
   return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email);
 }
 
-export function productForBuyer(product, name, email) {
+export function productForBuyer(product, { name, email, level, goal }) {
   const secret = process.env.BOOK_DOWNLOAD_SECRET || process.env.PAYPAL_CLIENT_SECRET;
   if (!secret) throw new Error("Book checkout signing is not configured.");
   const buyerTag = createHmac("sha256", secret)
-    .update(`${name}\0${email.toLowerCase()}`)
+    .update(`${name}\0${email.toLowerCase()}\0${level}\0${goal}`)
     .digest("base64url")
     .slice(0, 22);
   return { ...product, id: `${product.id}|${buyerTag}` };

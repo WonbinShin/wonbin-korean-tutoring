@@ -116,4 +116,40 @@ export async function sendBookDelivery({ orderID, name, email, bookIds }) {
   return { email };
 }
 
+export async function sendOrderNotification({ orderID, name, email, bookIds, amount, level, goal }) {
+  const bearer = await accessToken();
+  const titles = bookIds.map((id) => BOOK_FILES[id]?.title || `Book ${id}`).join(", ");
+  const text = [
+    "A Real Korean book order has been completed.",
+    "",
+    `Buyer: ${name}`,
+    `Email: ${email}`,
+    `Books: ${titles}`,
+    `Amount: $${amount} USD`,
+    `Korean level: ${level}`,
+    `Learning goal: ${goal || "Not provided"}`,
+    `PayPal order: ${orderID}`,
+  ].join("\n");
+  const subject = `=?UTF-8?B?${Buffer.from("New Real Korean book order", "utf8").toString("base64")}?=`;
+  const mime = [
+    `To: ${SENDER}`,
+    `From: Wonbin Ssem <${SENDER}>`,
+    `Reply-To: ${SENDER}`,
+    `Subject: ${subject}`,
+    'Content-Type: text/plain; charset="UTF-8"',
+    "Content-Transfer-Encoding: base64",
+    "",
+    wrapBase64(text),
+  ].join("\r\n");
+  const response = await fetch("https://gmail.googleapis.com/gmail/v1/users/me/messages/send", {
+    method: "POST",
+    headers: { Authorization: `Bearer ${bearer}`, "Content-Type": "application/json" },
+    body: JSON.stringify({ raw: Buffer.from(mime, "utf8").toString("base64url") }),
+  });
+  if (!response.ok) {
+    const result = await response.json().catch(() => ({}));
+    throw new Error(`Gmail order notification failed (${response.status}): ${result.error?.status || "unknown error"}`);
+  }
+}
+
 export const bookFile = (bookId) => BOOK_FILES[bookId] || null;
