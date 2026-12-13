@@ -4,7 +4,7 @@ set -euo pipefail
 books_dir="${1:-./private-book-files}"
 
 declare -a source_files=(
-  "RealKorean_Book1_Complete(2).pdf"
+  "RealKorean_Book1_Complete(3).pdf"
   "RealKorean_Book2_Complete(2).pdf"
   "RealKorean_Book3_Complete(1).pdf"
   "RealKorean_Book4_Complete(1).pdf"

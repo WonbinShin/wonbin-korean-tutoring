@@ -6,7 +6,7 @@ Book PDFs must stay out of the public Git repository. This feature sends time-li
 
 In the `koreanwonbinssem` Vercel project, open **Storage → Create → Blob**, choose **Private**, and connect the store to this project in Production. Vercel adds `BLOB_READ_WRITE_TOKEN` to the project. Private Blob reads go through the server, which checks a signed seven-day purchase link before streaming the PDF.
 
-## 2. Upload the five PDFs
+## 2. Upload the five PDFs for a new store
 
 Install and sign in to the Vercel CLI, link the local project to `koreanwonbinssem`, and create a local `private-book-files/` folder. Put the five source PDFs in that folder without renaming them. Then run:
 
@@ -14,9 +14,19 @@ Install and sign in to the Vercel CLI, link the local project to `koreanwonbinss
 bash scripts/upload-books-to-blob.sh ./private-book-files
 ```
 
-The script uploads each book to its fixed private path. It does not put the PDFs in `public/` or commit them to Git. Copy the private Blob URL printed by the first upload and add its origin only (for example, `https://your-store.private.blob.vercel-storage.com`) to the Vercel Production environment variable `BOOK_BLOB_BASE_URL`.
+The script uploads each book to its fixed private path. For Book 1, use the latest source file `RealKorean_Book1_Complete(3).pdf`. The script does not put PDFs in `public/` or commit them to Git. Copy the private Blob URL printed by the first upload and add its origin only (for example, `https://your-store.private.blob.vercel-storage.com`) to the Vercel Production environment variable `BOOK_BLOB_BASE_URL`.
 
 Also add a unique random value as `BOOK_DOWNLOAD_SECRET` in Vercel Production. Keep it private. This signs the download links and binds a PayPal order to the selected books and buyer’s checkout details.
+
+## 2a. Replace only Book 1 in an existing store
+
+The updated Book 1 has 188 pages. To replace the existing private file without touching Books 2–5, download `RealKorean_Book1_Complete(3).pdf` to your computer, then run this from the linked project directory:
+
+```sh
+bash scripts/replace-book-1-blob.sh "/path/to/RealKorean_Book1_Complete(3).pdf"
+```
+
+This overwrites only `real-korean/book-1.pdf` in the private Blob store. The checkout already maps Level 1 purchases to that path, so once the upload succeeds, future Level 1 purchases receive the revised PDF. The Vercel CLI must be signed in and linked to `koreanwonbinssem` with its private Blob store connected.
 
 ## 3. Authorize Gmail delivery
 
