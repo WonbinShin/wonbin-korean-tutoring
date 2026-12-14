@@ -229,7 +229,7 @@
   <section id="start" class="fade">
     <div class="badge"><span class="lvl">KOREAN</span> · LEVEL TEST</div>
     <h1>Korean Level Test</h1>
-    <p class="sub">Find out your Korean level in a few minutes. Answer each question by choosing the most natural option. The test adapts as you go &mdash; once it&rsquo;s clear where your level sits, it stops automatically and shows your result with explanations.</p>
+    <p class="sub">A quick, adaptive estimate aligned with the five Real Korean books. Choose the most natural answer; the test stops when it finds a good starting level and explains your result.</p>
     <div class="meta-row">
       <div class="chip">📝 <b id="qtotal">25</b>&nbsp;questions max</div>
       <div class="chip">🎯 Levels <b>1&ndash;5</b></div>
@@ -286,80 +286,80 @@
    ============================================================ */
 
 const QUESTIONS = [
-  /* ---------- LEVEL 1 · Absolute Beginner ---------- */
+  /* LEVEL 1 · Foundations */
   { level:1, q:"저는 학생 ___.", opts:["이에요","예요","이예요","에요"], answer:0,
-    exp:"After a noun ending in a <b>consonant</b> (학생), use <b>이에요</b>. Vowel-ending nouns take 예요." },
-  { level:1, q:"저는 사과 ___ 좋아해요.", opts:["을","를","이","가"], answer:1,
-    exp:"사과 ends in a <b>vowel</b>, so the object particle is <b>를</b>. (Consonant-ending nouns take 을.)" },
-  { level:1, q:"책상 위에 책이 세 ___ 있어요.", opts:["명","권","마리","대"], answer:1,
-    exp:"Books are counted with <b>권</b>. 명 = people, 마리 = animals, 대 = machines/vehicles." },
-  { level:1, q:"저는 지금 밥을 ___.", opts:["먹어요","먹었어요","먹을 거예요","먹고"], answer:0,
-    exp:"지금 (now) needs the <b>present tense</b>: <b>먹어요</b>. 먹었어요 = past, 먹을 거예요 = future." },
-  { level:1, q:"저는 의사 ___ 아니에요.", opts:["을","이","가","도"], answer:2,
-    exp:"The pattern is 'N + 이/가 아니에요'. 의사 ends in a vowel → <b>가</b> 아니에요." },
+    exp:"A noun ending in a consonant takes 이에요. 학생 ends in ㄴ, so 저는 학생이에요." },
+  { level:1, q:"저___ 캐나다 사람이에요.", opts:["는","가","를","에"], answer:0,
+    exp:"은/는 marks the topic. 저 takes 는: 저는 캐나다 사람이에요." },
+  { level:1, q:"사과___ 먹어요.", opts:["를","을","가","는"], answer:0,
+    exp:"사과 ends in a vowel, so the object particle is 를: 사과를 먹어요." },
+  { level:1, q:"아이스티 한 잔 ___.", opts:["주세요","있어요","가요","예요"], answer:0,
+    exp:"주세요 is the useful café request pattern: 아이스티 한 잔 주세요." },
+  { level:1, q:"책이 세 ___ 있어요.", opts:["권","명","마리","대"], answer:0,
+    exp:"Use 권 to count books. 명 counts people, 마리 animals, and 대 machines or vehicles." },
 
-  /* ---------- LEVEL 2 · Beginner ---------- */
-  { level:2, q:"어제 친구하고 영화를 ___.", opts:["봐요","봤어요","볼 거예요","보고"], answer:1,
-    exp:"어제 (yesterday) requires the <b>past tense</b>: 보다 → <b>봤어요</b>." },
-  { level:2, q:"내일 오후에 친구를 ___.", opts:["만났어요","만나요","만날 거예요","만나서"], answer:2,
-    exp:"내일 (tomorrow) points to the <b>future</b>: 만나다 → <b>만날 거예요</b>." },
-  { level:2, q:"목이 말라서 물을 마시 ___.", opts:["고 싶어요","고 있어요","지 마세요","으세요"], answer:0,
-    exp:"To express a wish, use <b>-고 싶다</b>: 마시고 싶어요 = 'I want to drink.'" },
-  { level:2, q:"오늘 너무 바빠서 점심을 ___ 먹었어요.", opts:["안","못","잘","또"], answer:1,
-    exp:"<b>못</b> means 'couldn't' (unable due to circumstances). 안 = simply 'don't/didn't' by choice." },
-  { level:2, q:"여기 의자에 ___.", opts:["앉으세요","앉세요","앉아요","앉읍시다"], answer:0,
-    exp:"Polite requests use -(으)세요. 앉다 ends in a consonant → <b>앉으세요</b>." },
+  /* LEVEL 2 · Building */
+  { level:2, q:"책상이 문 앞___ 있어요.", opts:["에","에서","로","를"], answer:0,
+    exp:"에 marks a location where something is: 문 앞에 있어요." },
+  { level:2, q:"___ 방에 살아요.", opts:["작은","작아요","작아서","작을"], answer:0,
+    exp:"An adjective goes before a noun in the form 작은 + 방: 작은 방." },
+  { level:2, q:"우리 토요일에 같이 점심을 ___?", opts:["먹을까요","먹을게요","먹고 있어요","먹어 봤어요"], answer:0,
+    exp:"-(으)ㄹ까요? suggests or wonders together: 같이 점심을 먹을까요?" },
+  { level:2, q:"비가 ___ 집에 있었어요.", opts:["와서","와도","오면","오고"], answer:0,
+    exp:"-아/어서 links a reason to its result: 비가 와서 집에 있었어요." },
+  { level:2, q:"한국어는 공부할수록 ___ 재미있어요.", opts:["더","제일","밖에","처럼"], answer:0,
+    exp:"-을수록 means 'the more …, the more …'; 더 completes the comparison here." },
 
-  /* ---------- LEVEL 3 · Elementary+ ---------- */
-  { level:3, q:"배가 ___ 밥을 먹었어요.", opts:["고프면","고파서","고프지만","고프고"], answer:1,
-    exp:"<b>-아/어서</b> gives a reason: 고프다 → 고파서 = 'because I was hungry.'" },
-  { level:3, q:"점심을 ___ 식당에 갔어요.", opts:["먹으러","먹으면","먹어도","먹는데"], answer:0,
-    exp:"<b>-(으)러 가다/오다</b> shows the purpose of going/coming: 먹으러 가다 = 'go in order to eat.'" },
-  { level:3, q:"한국어 공부는 어렵 ___ 재미있어요.", opts:["어서","지만","으면","으니까"], answer:1,
-    exp:"<b>-지만</b> = 'but/although', linking two contrasting ideas: 어렵지만 재미있어요." },
-  { level:3, q:"시간이 ___ 같이 여행을 가요.", opts:["있어서","있지만","있으면","있고"], answer:2,
-    exp:"<b>-(으)면</b> = 'if/when' (condition): 있으면 = 'if there is (time).'" },
-  { level:3, q:"어제 공원에 ___ 사람이 정말 많았어요.", opts:["가는데","갔는데","가면","가려고"], answer:1,
-    exp:"<b>-는데</b> sets background; with a past event use the past form 갔<b>는데</b> = 'I went, and (found that)...'." },
+  /* LEVEL 3 · Flowing */
+  { level:3, q:"팀장님께서 먼저 식사하___?", opts:["셨어요","았어요","줬어요","겠어요"], answer:0,
+    exp:"-(으)시- honors the person doing the action: 식사하셨어요?" },
+  { level:3, q:"늦잠을 자서 회의에 늦을 ___ 했어요.", opts:["뻔","까요","수록","뿐"], answer:0,
+    exp:"-(으)ㄹ 뻔했어요 means 'almost did': 늦을 뻔했어요." },
+  { level:3, q:"비가 ___ 우산을 가져가세요.", opts:["오니까","오는데","오지만","오다가"], answer:0,
+    exp:"-(으)니까 gives a reason that supports a suggestion or request: 비가 오니까 우산을 가져가세요." },
+  { level:3, q:"팀장님이 자료를 보내___ 하셨어요.", opts:["라고","다고","냐고","자고"], answer:0,
+    exp:"Reported commands use -(으)라고: 보내라고 하셨어요." },
+  { level:3, q:"문이 바람에 ___.", opts:["닫혔어요","닫았어요","닫게 했어요","닫으세요"], answer:0,
+    exp:"닫혔어요 is the passive form: the door closed. 닫았어요 means someone closed it." },
 
-  /* ---------- LEVEL 4 · Intermediate ---------- */
-  { level:4, q:"선생님께서 학생들에게 숙제를 ___ 하셨어요.", opts:["한다고","하라고","하냐고","하자고"], answer:1,
-    exp:"Reported <b>commands</b> use -(으)라고: 하라고 했어요 = 'told (them) to do it.' 한다고 = statement, 하냐고 = question, 하자고 = suggestion." },
-  { level:4, q:"한국에 살면서 매운 음식을 잘 먹 ___ 되었어요.", opts:["게","고","아서","는데"], answer:0,
-    exp:"<b>-게 되다</b> shows a change that happens over time/circumstance: 먹게 되었어요 = 'came to eat (it) well.'" },
-  { level:4, q:"저는 아침을 자주 거르는 ___ 이에요.", opts:["편","적","줄","뿐"], answer:0,
-    exp:"<b>-는 편이다</b> = 'tend to / rather': 거르는 편이에요 = 'I tend to skip (breakfast).'" },
-  { level:4, q:"우리는 주말에 같이 등산을 하 ___ 했어요.", opts:["기로","려면","자마자","는 대로"], answer:0,
-    exp:"<b>-기로 하다</b> = 'decide/agree to': 하기로 했어요 = 'we decided to do it.'" },
-  { level:4, q:"“왜 어제 안 왔어요?” “일이 너무 ___.”", opts:["많았잖아요","많았거든요","많았더라고요","많았을까요"], answer:1,
-    exp:"<b>-거든요</b> gives a reason as new information the listener didn't know: 많았거든요. -잖아요 is for shared/known facts." },
+  /* LEVEL 4 · Nuance */
+  { level:4, q:"수아 씨가 다음 달에 결혼한___.", opts:["대요","다니까요","느라고","던데요"], answer:0,
+    exp:"-대요 passes on something the speaker heard: 결혼한대요, 'I hear she’s getting married.'" },
+  { level:4, q:"제가 내일 꼭 간다고 ___!", opts:["했잖아요","할 만해요","느라고","뻔했어요"], answer:0,
+    exp:"-잖아요 points to something already said or known: 간다고 했잖아요, 'I told you I’d go!'" },
+  { level:4, q:"회의 준비를 하___ 집에 못 갔어요.", opts:["느라고","길래","나 마나","대로"], answer:0,
+    exp:"-느라고 gives a reason for an unwanted result: 준비를 하느라고 집에 못 갔어요." },
+  { level:4, q:"이 책은 읽어 볼 ___.", opts:["만해요","수밖에 없어요","바람에","던데요"], answer:0,
+    exp:"-(으)ㄹ 만하다 means something is worth doing: 읽어 볼 만해요." },
+  { level:4, q:"아이를 웃___ 했어요.", opts:["게","려면","더니","만큼"], answer:0,
+    exp:"-게 하다 makes someone do or become something: 아이를 웃게 했어요." },
 
-  /* ---------- LEVEL 5 · Upper-Intermediate ---------- */
-  { level:5, q:"길이 얼어서 하마터면 ___ 뻔했어요.", opts:["넘어진","넘어지는","넘어질","넘어져서"], answer:2,
-    exp:"<b>-(으)ㄹ 뻔하다</b> = 'almost (did)': 넘어질 뻔했어요 = 'I almost fell.' Always takes the -(으)ㄹ form." },
-  { level:5, q:"갑자기 비가 오는 ___ 옷이 다 젖었어요.", opts:["덕분에","바람에","김에","대신에"], answer:1,
-    exp:"<b>-는 바람에</b> = an unexpected (usually negative) cause: 오는 바람에 = 'because it suddenly rained.' 덕분에 is positive ('thanks to')." },
-  { level:5, q:"동생이 아침을 급하게 ___ 지금 배가 아프대요.", opts:["먹으면","먹더니","먹거나","먹느라고"], answer:1,
-    exp:"<b>-더니</b> reports something you observed about another person, leading to a result: 먹더니 배가 아프대요." },
-  { level:5, q:"조금만 더 일찍 ___ 기차를 놓치지 않았을 거예요.", opts:["출발하면","출발하려면","출발했더라면","출발하거나"], answer:2,
-    exp:"<b>-았/었더라면</b> = a counterfactual regret about the past: 출발했더라면 = 'if only I had left (earlier)...'." },
-  { level:5, q:"표가 벌써 매진됐네요. 미리 ___.", opts:["예매할 뻔했어요","예매하곤 했어요","예매할걸 그랬어요","예매하기 마련이에요"], answer:2,
-    exp:"<b>-(으)ㄹ걸 그랬다</b> expresses regret over something not done: 예매할걸 그랬어요 = 'I should have booked in advance.'" },
+  /* LEVEL 5 · Fluent */
+  { level:5, q:"휴대폰을 꺼내다가 실수로 메시지를 ___.", opts:["보내 버렸어요","보내고 있어요","보내러 가요","보내면 돼요"], answer:0,
+    exp:"-아/어 버리다 presents an action as completed, often with a feeling such as regret: 실수로 보내 버렸어요." },
+  { level:5, q:"제가 짐을 들어 ___ 문을 열어 주세요.", opts:["드릴 테니까","드리느라고","드려 버려서","드리는 대신에"], answer:0,
+    exp:"-(으)ㄹ 테니까 offers or promises an action and leads into a request: 들어 드릴 테니까 문을 열어 주세요." },
+  { level:5, q:"친구와 전화___ 공항에 갔어요.", opts:["하면서","할 바에","할걸","하더니"], answer:0,
+    exp:"-(으)면서 connects two actions happening at the same time: 전화하면서 갔어요." },
+  { level:5, q:"민지가 전화를 받___ 바로 택시를 탔어요.", opts:["더니","으면서","테니까","는 대신에"], answer:0,
+    exp:"-더니 links something you observed to what happened next: 전화를 받더니 택시를 탔어요." },
+  { level:5, q:"어제 더 일찍 출발할걸 ___. 기차를 놓쳤어요.", opts:["그랬어요","하더라고요","말았어요","뻔했어요"], answer:0,
+    exp:"-(으)ㄹ걸 그랬어요 expresses regret about something not done: 출발할걸 그랬어요." },
 ];
 
 const LEVEL_INFO = {
   0: { name:"입문 · Getting Started",
-       desc:"You're just beginning your Korean journey. Focus on Hangul, basic greetings, 이에요/예요, and everyday particles. Every expert started exactly here — you're on your way!" },
-  1: { name:"레벨 1 · Absolute Beginner",
-       desc:"You've got the essentials: the copula 이에요/예요, basic particles, present tense, and counters. Next up: past & future tense and simple wishes with -고 싶다." },
-  2: { name:"레벨 2 · Beginner",
-       desc:"You handle past, future, wishes, and negation comfortably. Your next step is connecting sentences with reasons and conditions (-아서, -(으)면, -지만)." },
-  3: { name:"레벨 3 · Elementary+",
-       desc:"You link ideas smoothly with connectors and background clauses. Now build toward intermediate grammar: reported speech, -게 되다, and -는 편이다." },
-  4: { name:"레벨 4 · Intermediate",
-       desc:"Strong intermediate control — reported speech, changes of state, and nuanced endings like -거든요. Next, master advanced nuance: -는 바람에, -더니, and counterfactuals." },
-  5: { name:"레벨 5 · Upper-Intermediate",
-       desc:"Excellent! You command subtle, advanced grammar — almost-events, unexpected causes, regrets, and counterfactuals. You're ready for authentic content and higher-level study." },
+       desc:"Start with Hangul, pronunciation and the first everyday phrases. The Level 1 Foundations book begins with sentence order and simple conversations." },
+  1: { name:"레벨 1 · Foundations",
+       desc:"You can build simple polite sentences, introduce yourself, and handle a café. Book 1 develops these foundations through daily life, plans and shopping." },
+  2: { name:"레벨 2 · Building",
+       desc:"You can describe places and people, connect ideas, compare, and use casual speech. Book 2 builds fluency across these patterns." },
+  3: { name:"레벨 3 · Flowing",
+       desc:"You can use honorifics, explain reasons, report what others said, and describe events in sequence. Book 3 develops these skills for work and travel." },
+  4: { name:"레벨 4 · Nuance",
+       desc:"You can pass along information, explain yourself, make nuanced comparisons, and use causative patterns. Book 4 focuses on choosing natural expressions for each situation." },
+  5: { name:"레벨 5 · Fluent",
+       desc:"You can express feelings about events, ask for and offer help, handle travel situations, and talk about regret. Book 5 brings those advanced patterns together." },
 };
 
 const TEST = (function(){
