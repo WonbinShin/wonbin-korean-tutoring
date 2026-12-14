@@ -44,17 +44,27 @@ export function clean(value, maxLength) {
   return String(value || "").replace(/[\u0000-\u001f\u007f]/g, " ").trim().slice(0, maxLength);
 }
 
+function gmailClientId() {
+  return process.env.GOOGLE_GMAIL_CLIENT_ID || process.env.GOOGLE_CLIENT_ID;
+}
+
+function gmailClientSecret() {
+  return process.env.GOOGLE_GMAIL_CLIENT_SECRET || process.env.GOOGLE_CLIENT_SECRET;
+}
+
 export function downloadsConfigured() {
-  return !!(privateBlobBaseUrl() && process.env.BLOB_READ_WRITE_TOKEN);
+  return !!(privateBlobBaseUrl() && (process.env.VERCEL_OIDC_TOKEN || process.env.BLOB_READ_WRITE_TOKEN));
 }
 
 export function deliveryConfigured() {
-  return !!(process.env.GOOGLE_GMAIL_REFRESH_TOKEN && process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET && downloadsConfigured());
+  return !!(process.env.GOOGLE_GMAIL_REFRESH_TOKEN && gmailClientId() && gmailClientSecret() && downloadsConfigured());
 }
 
 export function privateBlobBaseUrl() {
+  const storeId = process.env.BLOB_STORE_ID;
+  const configuredUrl = process.env.BOOK_BLOB_BASE_URL || (storeId ? `https://${storeId}.private.blob.vercel-storage.com` : "");
   try {
-    const url = new URL(process.env.BOOK_BLOB_BASE_URL || "");
+    const url = new URL(configuredUrl);
     if (url.protocol !== "https:" || !url.hostname.endsWith(".private.blob.vercel-storage.com")) return "";
     return url.origin;
   } catch {
