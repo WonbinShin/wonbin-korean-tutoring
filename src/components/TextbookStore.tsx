@@ -111,6 +111,13 @@ function BookPageMagnifier({ preview }: { preview: Preview }) {
       onPointerMove={handlePointerMove}
       onPointerDown={handlePointerDown}
       onPointerLeave={(event) => { if (event.pointerType === "mouse" || !touchZoom) setLens(null); }}
+      onWheel={(event) => {
+        event.stopPropagation();
+        const frame = event.currentTarget;
+        const atTop = frame.scrollTop <= 0 && event.deltaY < 0;
+        const atBottom = frame.scrollTop + frame.clientHeight >= frame.scrollHeight - 1 && event.deltaY > 0;
+        if (frame.scrollHeight <= frame.clientHeight || atTop || atBottom) event.preventDefault();
+      }}
       aria-label="Move your pointer over the page to magnify details"
     >
       <img ref={imageRef} src={preview.src} alt={preview.alt} draggable={false} />
@@ -174,6 +181,7 @@ export default function TextbookStore() {
   const contactEmail = config?.contactEmail || "wonbinssem@gmail.com";
   const selectionKey = sortedIds.join(",");
   const isCompleteSet = selectedBooks.length === 5;
+  const modalActive = open || curriculumBookId !== null;
 
   useEffect(() => {
     fetch("/api/books/config")
@@ -183,23 +191,48 @@ export default function TextbookStore() {
   }, []);
 
   useEffect(() => {
-    if (!open && curriculumBookId === null) return;
-    const previousBodyOverflow = document.body.style.overflow;
-    const previousRootOverflow = document.documentElement.style.overflow;
-    document.body.style.overflow = "hidden";
-    document.documentElement.style.overflow = "hidden";
+    if (!modalActive) return;
+    const scrollY = window.scrollY;
+    const body = document.body;
+    const root = document.documentElement;
+    const previousBody = {
+      overflow: body.style.overflow,
+      position: body.style.position,
+      top: body.style.top,
+      left: body.style.left,
+      right: body.style.right,
+      width: body.style.width,
+    };
+    const previousRootOverflow = root.style.overflow;
+    body.style.overflow = "hidden";
+    body.style.position = "fixed";
+    body.style.top = `-${scrollY}px`;
+    body.style.left = "0";
+    body.style.right = "0";
+    body.style.width = "100%";
+    root.style.overflow = "hidden";
+    return () => {
+      body.style.overflow = previousBody.overflow;
+      body.style.position = previousBody.position;
+      body.style.top = previousBody.top;
+      body.style.left = previousBody.left;
+      body.style.right = previousBody.right;
+      body.style.width = previousBody.width;
+      root.style.overflow = previousRootOverflow;
+      window.scrollTo(0, scrollY);
+    };
+  }, [modalActive]);
+
+  useEffect(() => {
+    if (!modalActive) return;
     const closeOnEscape = (event: KeyboardEvent) => {
       if (event.key !== "Escape") return;
       if (curriculumBookId !== null) setCurriculumBookId(null);
       else if (open) closeCheckout();
     };
     window.addEventListener("keydown", closeOnEscape);
-    return () => {
-      document.body.style.overflow = previousBodyOverflow;
-      document.documentElement.style.overflow = previousRootOverflow;
-      window.removeEventListener("keydown", closeOnEscape);
-    };
-  }, [open, curriculumBookId]);
+    return () => window.removeEventListener("keydown", closeOnEscape);
+  }, [modalActive, open, curriculumBookId]);
 
   useEffect(() => {
     if (!open || step !== "pay" || !config?.paypalClientId || !paypalRef.current) return;
@@ -387,13 +420,25 @@ export default function TextbookStore() {
           <section className="rk-modal rk-curriculum-modal" role="dialog" aria-modal="true" aria-labelledby="rk-curriculum-title">
             <button className="rk-modal-close" type="button" onClick={() => setCurriculumBookId(null)} aria-label="Close stage and step list"><X size={20} /></button>
             <div className="rk-modal-heading"><p className="rk-eyebrow">LEVEL 0{book.id} · {book.steps} LEARNING STEPS</p><h3 id="rk-curriculum-title">{book.title}</h3><p>{book.story}. Open a stage to see its grammar, patterns, and expressions.</p></div>
-            <div className="rk-popup-stage-list">{TEXTBOOK_CURRICULUM[book.id].map((stage) => <details key={stage.stage}><summary><span>{stage.stage === 0 ? "START HERE" : `STAGE ${stage.stage}`}</span><b>{stage.title}</b><small>{stage.steps.length} topics</small></summary><p>{stage.summary}</p><ol>{stage.steps.map((item, index) => <li key={`${stage.stage}-${index}`}>{item}</li>)}</ol></details>)}</div>
+            <div className="rk-popup-stage-list" onWheel={(event) => {
+              event.stopPropagation();
+              const list = event.currentTarget;
+              const atTop = list.scrollTop <= 0 && event.deltaY < 0;
+              const atBottom = list.scrollTop + list.clientHeight >= list.scrollHeight - 1 && event.deltaY > 0;
+              if (list.scrollHeight <= list.clientHeight || atTop || atBottom) event.preventDefault();
+            }}>{TEXTBOOK_CURRICULUM[book.id].map((stage) => <details key={stage.stage}><summary><span>{stage.stage === 0 ? "START HERE" : `STAGE ${stage.stage}`}</span><b>{stage.title}</b><small>{stage.steps.length} topics</small></summary><p>{stage.summary}</p><ol>{stage.steps.map((item, index) => <li key={`${stage.stage}-${index}`}>{item}</li>)}</ol></details>)}</div>
             <p className="rk-curriculum-footer">{book.stages} stages · {book.quizzes} stage quizzes{book.id > 1 ? " · one final test" : ""}{book.id === 5 ? " · certificate" : ""}</p>
           </section>
         </div>;
       })()}
       {open && <div className="rk-modal-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) closeCheckout(); }}>
-        <section className="rk-modal" role="dialog" aria-modal="true" aria-labelledby="rk-modal-title">
+        <section className="rk-modal" role="dialog" aria-modal="true" aria-labelledby="rk-modal-title" onWheel={(event) => {
+          event.stopPropagation();
+          const modal = event.currentTarget;
+          const atTop = modal.scrollTop <= 0 && event.deltaY < 0;
+          const atBottom = modal.scrollTop + modal.clientHeight >= modal.scrollHeight - 1 && event.deltaY > 0;
+          if (modal.scrollHeight <= modal.clientHeight || atTop || atBottom) event.preventDefault();
+        }}>
           <button className="rk-modal-close" type="button" onClick={closeCheckout} aria-label="Close checkout"><X size={20} /></button>
           {step === "details" && <>
             <div className="rk-modal-heading"><p className="rk-eyebrow">YOUR BOOKS · SECURE CHECKOUT</p><h3 id="rk-modal-title">Choose the levels you’d like.</h3><p>Pick one level or several. Your total changes as you select.</p></div>
