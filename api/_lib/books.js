@@ -53,7 +53,7 @@ function gmailClientSecret() {
 }
 
 export function downloadsConfigured() {
-  return !!(privateBlobBaseUrl() && (process.env.VERCEL_OIDC_TOKEN || process.env.BLOB_READ_WRITE_TOKEN));
+  return !!(privateBlobBaseUrl() && process.env.BLOB_READ_WRITE_TOKEN);
 }
 
 export function deliveryConfigured() {
