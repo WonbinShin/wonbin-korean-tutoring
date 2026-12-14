@@ -11,7 +11,7 @@ export default async function handler(req, res) {
   if (!file || !verified || !verified.bookIds.includes(bookId)) return res.status(403).send("This download link is invalid or has expired.");
 
   const baseUrl = privateBlobBaseUrl();
-  const readToken = process.env.VERCEL_OIDC_TOKEN || process.env.BLOB_READ_WRITE_TOKEN;
+  const readToken = process.env.BLOB_READ_WRITE_TOKEN;
   if (!baseUrl || !readToken) return res.status(503).send("The book file is temporarily unavailable. Please email wonbinssem@gmail.com.");
 
   try {
