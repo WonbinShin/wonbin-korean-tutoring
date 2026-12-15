@@ -33,11 +33,11 @@ export function productFromBookIds(value) {
 }
 
 export const BOOK_FILES = {
-  1: { path: "real-korean/book-1.pdf", filename: "Real-Korean-Book-1-Foundations.pdf", title: "Book 1 · Foundations" },
-  2: { path: "real-korean/book-2.pdf", filename: "Real-Korean-Book-2-Building.pdf", title: "Book 2 · Building" },
-  3: { path: "real-korean/book-3.pdf", filename: "Real-Korean-Book-3-Flowing.pdf", title: "Book 3 · Flowing" },
-  4: { path: "real-korean/book-4.pdf", filename: "Real-Korean-Book-4-Nuance.pdf", title: "Book 4 · Nuance" },
-  5: { path: "real-korean/book-5.pdf", filename: "Real-Korean-Book-5-Fluent.pdf", title: "Book 5 · Fluent" },
+  1: { path: "RealKorean_Book1_Complete.pdf", filename: "Real-Korean-Book-1-Foundations.pdf", title: "Book 1 · Foundations" },
+  2: { path: "RealKorean_Book2_Complete.pdf", filename: "Real-Korean-Book-2-Building.pdf", title: "Book 2 · Building" },
+  3: { path: "RealKorean_Book3_Complete.pdf", filename: "Real-Korean-Book-3-Flowing.pdf", title: "Book 3 · Flowing" },
+  4: { path: "RealKorean_Book4_Complete.pdf", filename: "Real-Korean-Book-4-Nuance.pdf", title: "Book 4 · Nuance" },
+  5: { path: "RealKorean_Book5_Complete.pdf", filename: "Real-Korean-Book-5-Fluent.pdf", title: "Book 5 · Fluent" },
 };
 
 export function clean(value, maxLength) {
