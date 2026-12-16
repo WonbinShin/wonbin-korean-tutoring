@@ -44,7 +44,11 @@ async function accessToken() {
     body: new URLSearchParams({ client_id: clientId, client_secret: clientSecret, refresh_token: refreshToken, grant_type: "refresh_token" }),
   });
   const result = await response.json().catch(() => ({}));
-  if (!response.ok || !result.access_token) throw new Error("Gmail authorization needs to be refreshed.");
+  if (!response.ok || !result.access_token) {
+    // Log only Google's error code and HTTP status; never log OAuth credentials or tokens.
+    console.error("[books] Gmail token refresh failed:", response.status, result.error || "missing_access_token");
+    throw new Error("Gmail authorization needs to be refreshed.");
+  }
   return result.access_token;
 }
 
