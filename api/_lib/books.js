@@ -45,11 +45,11 @@ export function clean(value, maxLength) {
 }
 
 function gmailClientId() {
-  return process.env.GOOGLE_GMAIL_CLIENT_ID || process.env.GOOGLE_CLIENT_ID;
+  return process.env.GOOGLE_GMAIL_CLIENT_ID;
 }
 
 function gmailClientSecret() {
-  return process.env.GOOGLE_GMAIL_CLIENT_SECRET || process.env.GOOGLE_CLIENT_SECRET;
+  return process.env.GOOGLE_GMAIL_CLIENT_SECRET;
 }
 
 export function downloadsConfigured() {
