@@ -12,7 +12,7 @@ import {
 import { Button } from "@/components/ui/button";
 
 /**
- * Resources tab: downloadable e-books / study packs (+ a pointer to the Watch tab for videos).
+ * Free resources tab: downloadable study packs and a pointer to the Watch tab for videos.
  *
  * TO ADD A REAL DOWNLOAD OR PAYMENT LATER:
  *  - Put the file in /public (e.g. /public/essential-words-100.pdf) and set `href`.
@@ -64,7 +64,7 @@ const materials: Material[] = [
 
 export default function ResourcesSection() {
   return (
-    <section id="resources" className="py-24 bg-white relative overflow-hidden">
+    <section id="free-materials" className="py-24 bg-white relative overflow-hidden scroll-mt-28">
       <div className="container mx-auto px-4 md:px-8 relative z-10">
         {/* Header */}
         <div className="text-center max-w-3xl mx-auto mb-16 space-y-4">
@@ -75,7 +75,7 @@ export default function ResourcesSection() {
             Learn On Your Own Time
           </h2>
           <p className="text-base sm:text-lg text-muted-foreground font-medium max-w-xl mx-auto leading-relaxed [text-wrap:balance]">
-            Free video lessons, downloadable study packs, and real-life expressions. Level 1 is always free &mdash; deeper materials are coming soon.
+            Free video lessons and downloadable study packs to keep your Korean moving between books.
           </p>
         </div>
 
@@ -204,3 +204,4 @@ export default function ResourcesSection() {
     </section>
   );
 }
+

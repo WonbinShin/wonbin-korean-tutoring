@@ -22,9 +22,7 @@ export default function LevelTestSection() {
             Find Your Korean Level
           </h2>
           <p className="text-base sm:text-lg text-muted-foreground font-medium max-w-xl mx-auto leading-relaxed">
-            Take this quick adaptive test to discover your level (1&ndash;5). It stops automatically
-            once your level is clear, then shows your result with simple explanations. About 5 minutes,
-            no sign-up needed.
+            Take this quick adaptive estimate to find your best starting point across the five Real Korean books. It stops when your level is clear and explains each answer. About five minutes, no sign-up.
           </p>
         </div>
 
