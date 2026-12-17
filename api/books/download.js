@@ -21,7 +21,20 @@ export default async function handler(req, res) {
     });
     if (!blob.ok || !blob.body) {
       if (blob.status === 404) return res.status(404).send("The book file could not be found. Please email wonbinssem@gmail.com.");
-      console.error("[books] private download failed:", blob.status);
+      const errorBody = await blob.clone().json().catch(() => null);
+      const nestedError = errorBody?.error;
+      const safeDetails = [
+        typeof nestedError === "string" ? nestedError : null,
+        typeof nestedError?.code === "string" ? nestedError.code : null,
+        typeof nestedError?.message === "string" ? nestedError.message : null,
+        typeof errorBody?.code === "string" ? errorBody.code : null,
+        typeof errorBody?.message === "string" ? errorBody.message : null,
+      ].filter(Boolean).join(": ").slice(0, 180);
+      console.error("[books] private download failed:", {
+        bookId,
+        status: blob.status,
+        details: safeDetails || blob.headers.get("content-type") || "empty error response",
+      });
       return res.status(502).send("The book file is temporarily unavailable. Please try again later.");
     }
     res.setHeader("Content-Type", "application/pdf");
