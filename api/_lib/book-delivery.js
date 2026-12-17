@@ -35,8 +35,8 @@ export function verifyDownloadToken(token) {
 
 async function accessToken() {
   const refreshToken = process.env.GOOGLE_GMAIL_REFRESH_TOKEN;
-  const clientId = process.env.GOOGLE_GMAIL_CLIENT_ID || process.env.GOOGLE_CLIENT_ID;
-  const clientSecret = process.env.GOOGLE_GMAIL_CLIENT_SECRET || process.env.GOOGLE_CLIENT_SECRET;
+  const clientId = process.env.GOOGLE_GMAIL_CLIENT_ID;
+  const clientSecret = process.env.GOOGLE_GMAIL_CLIENT_SECRET;
   if (!refreshToken || !clientId || !clientSecret) throw new Error("Gmail delivery is not configured.");
   const response = await fetch("https://oauth2.googleapis.com/token", {
     method: "POST",
