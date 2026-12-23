@@ -1,12 +1,10 @@
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { X, ArrowRight, Lock } from "lucide-react";
+import { ENROLLMENT } from "@/data/groupEnrollment";
+import { useEnrollment } from "@/hooks/useEnrollment";
 
-const FORM_URL =
-  "https://docs.google.com/forms/d/e/1FAIpQLSe_ScaxP9AizeY7nVN9S7JvvttFdOFvOHdQ331LD_4yz_QV4Q/viewform";
-const EMAIL = "wonbinssem@gmail.com";
-
-type Week = { kr: string; en: string; tip: string };
+type Week = { en: string; kr?: string; tip?: string; detail?: string };
 type Review = { name: string; quote: string };
 
 interface Cohort {
@@ -88,6 +86,20 @@ const cohorts: Cohort[] = [
   },
 ];
 
+// The enrolling class: its card opens the sign-up form directly. Once the form
+// closes it becomes a normal closed card that shows the four weeks.
+const enrolling: Cohort = {
+  id: ENROLLMENT.id,
+  month: ENROLLMENT.month,
+  theme: ENROLLMENT.theme,
+  concept: ENROLLMENT.tagline,
+  status: "open",
+  photos: [],
+  weeks: ENROLLMENT.weeks,
+  reviews: [],
+  note: "Registration is closed.",
+};
+
 const reveal = {
   initial: { opacity: 0, y: 20 },
   whileInView: { opacity: 1, y: 0 },
@@ -97,6 +109,16 @@ const reveal = {
 
 export default function GroupLessonsSection() {
   const [open, setOpen] = useState<Cohort | null>(null);
+  const enrollment = useEnrollment();
+  const allCohorts: Cohort[] = [
+    ...cohorts,
+    { ...enrolling, status: enrollment === "closed" ? "closed" : "open" },
+  ];
+
+  const select = (c: Cohort) => {
+    if (c.status === "open") window.open(ENROLLMENT.formUrl, "_blank", "noopener,noreferrer");
+    else setOpen(c);
+  };
 
   useEffect(() => {
     document.body.style.overflow = open ? "hidden" : "";
@@ -119,11 +141,11 @@ export default function GroupLessonsSection() {
         </motion.div>
 
         <div className="space-y-3">
-          {cohorts.map((c) => (
+          {allCohorts.map((c) => (
             <motion.button
               key={c.id}
               {...reveal}
-              onClick={() => setOpen(c)}
+              onClick={() => select(c)}
               className={`w-full text-left rounded-2xl border px-5 py-4 flex items-center gap-4 transition-all hover:shadow-sm ${
                 c.status !== "closed"
                   ? "border-primary/40 bg-primary/[0.03]"
@@ -154,7 +176,13 @@ export default function GroupLessonsSection() {
                 </h3>
                 <p className="text-sm text-muted-foreground truncate">{c.theme}</p>
               </div>
-              <ArrowRight size={18} className="text-primary shrink-0" />
+              {c.status === "open" ? (
+                <span className="shrink-0 inline-flex items-center gap-1.5 rounded-full bg-primary text-primary-foreground text-xs font-black px-3 sm:px-4 py-2 sm:py-2.5">
+                  Sign up <ArrowRight size={14} className="hidden sm:block" />
+                </span>
+              ) : (
+                <ArrowRight size={18} className="text-primary shrink-0" />
+              )}
             </motion.button>
           ))}
         </div>
@@ -201,8 +229,9 @@ export default function GroupLessonsSection() {
                       <span className="text-sm font-black text-primary/40 w-7 shrink-0">0{i + 1}</span>
                       <div className="min-w-0">
                         <p className="text-sm font-bold text-foreground">{w.en}</p>
-                        <p className="text-[15px] text-primary font-semibold mt-0.5 leading-snug">{w.kr}</p>
-                        <p className="text-xs text-muted-foreground mt-1 leading-snug">💡 {w.tip}</p>
+                        {w.kr && <p className="text-[15px] text-primary font-semibold mt-0.5 leading-snug">{w.kr}</p>}
+                        {w.tip && <p className="text-xs text-muted-foreground mt-1 leading-snug">💡 {w.tip}</p>}
+                        {w.detail && <p className="text-xs text-muted-foreground mt-1 leading-snug">{w.detail}</p>}
                       </div>
                     </div>
                   ))}
@@ -244,23 +273,6 @@ export default function GroupLessonsSection() {
                     <figcaption className="text-xs font-bold text-foreground mt-2">— {r.name}</figcaption>
                   </figure>
                 ))}
-
-                {/* CTA */}
-                {open.status === "open" && (
-                  <div className="mt-6">
-                    <a href={FORM_URL} target="_blank" rel="noreferrer">
-                      <button className="w-full py-4 rounded-2xl bg-primary text-primary-foreground font-black text-sm flex items-center justify-center gap-2 hover:bg-primary/90 transition-colors">
-                        Apply <ArrowRight size={16} />
-                      </button>
-                    </a>
-                    <p className="text-center text-xs text-muted-foreground mt-2">
-                      With a friend it's cheaper —{" "}
-                      <a href={`mailto:${EMAIL}`} className="text-primary font-bold hover:underline">
-                        email me
-                      </a>
-                    </p>
-                  </div>
-                )}
               </div>
             </motion.div>
           </div>
