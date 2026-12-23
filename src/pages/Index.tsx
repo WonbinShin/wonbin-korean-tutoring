@@ -11,6 +11,7 @@ import TextbookStore from "@/components/TextbookStore";
 import UsefulKoreanSection from "@/components/MnemonicSection";
 import ReviewsSection from "@/components/ReviewsSection";
 import GroupLessonsSection from "@/components/GroupLessonsSection";
+import GroupClassPopup from "@/components/GroupClassPopup";
 import TasterBooking from "@/components/TasterBooking";
 import Footer from "@/components/Footer";
 
@@ -166,6 +167,7 @@ const Index = () => {
         {active === "reviews" && <ReviewsSection />}
       </main>
       <Footer />
+      <GroupClassPopup />
     </div>
   );
 };
